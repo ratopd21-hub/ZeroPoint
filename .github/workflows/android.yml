@@ -7,11 +7,22 @@ jobs:
   export:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
       - name: Export Android APK
-        uses: firebelley/godot-export@v6
+        uses: firebelley/godot-export@v8.0.0
         with:
-          godot_version: "4.3.0"
-          export_preset: Android
-          archive: true
-          archive_output: ZERO-POINT-android.zip
+          godot_executable_download_url: https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_export_templates.tpz
+          relative_project_path: ./
+          presets_to_export: Android
+          archive_output: true
+          verbose: true
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZERO-POINT-android
+          path: build/ZeroPoint.apk
+          if-no-files-found: error
