@@ -40,37 +40,38 @@ func _world() -> void:
  env.background_mode = Environment.BG_SKY
  var sky := Sky.new()
  var sky_mat := ProceduralSkyMaterial.new()
- sky_mat.sky_top_color = Color(0.055,0.13,0.25)
- sky_mat.sky_horizon_color = Color(0.28,0.38,0.5)
- sky_mat.ground_bottom_color = Color(0.055,0.07,0.1)
- sky_mat.ground_horizon_color = Color(0.2,0.25,0.32)
+ sky_mat.sky_top_color = Color(0.16,0.31,0.49)
+ sky_mat.sky_horizon_color = Color(0.72,0.61,0.48)
+ sky_mat.ground_bottom_color = Color(0.12,0.15,0.18)
+ sky_mat.ground_horizon_color = Color(0.42,0.39,0.34)
+ sky_mat.sun_angle_max = 18.0
  sky.sky_material = sky_mat
  env.sky = sky
- env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
- env.ambient_light_color = Color(0.52,0.62,0.78)
- env.ambient_light_energy = 1.15
+ env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+ env.ambient_light_energy = 0.9
  env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+ env.tonemap_exposure = 1.15
  env.glow_enabled = true
- env.glow_intensity = 0.38
- env.glow_bloom = 0.08
+ env.glow_intensity = 0.24
+ env.glow_bloom = 0.04
  env.fog_enabled = true
- env.fog_light_color = Color(0.19,0.27,0.38)
- env.fog_density = 0.0015
+ env.fog_light_color = Color(0.48,0.53,0.58)
+ env.fog_density = 0.00055
  we.environment = env
  add_child(we)
 
  var sun := DirectionalLight3D.new()
- sun.rotation_degrees = Vector3(-48,-32,0)
- sun.light_color = Color(0.78,0.86,1.0)
- sun.light_energy = 1.35
+ sun.rotation_degrees = Vector3(-38,-28,0)
+ sun.light_color = Color(1.0,0.83,0.68)
+ sun.light_energy = 2.0
  sun.shadow_enabled = true
+ sun.directional_shadow_max_distance = 90.0
  add_child(sun)
 
- var fill := OmniLight3D.new()
- fill.position = Vector3(0,15,4)
- fill.light_color = Color(0.22,0.55,1.0)
- fill.light_energy = 7.0
- fill.omni_range = 65.0
+ var fill := DirectionalLight3D.new()
+ fill.rotation_degrees = Vector3(-18,145,0)
+ fill.light_color = Color(0.35,0.55,0.85)
+ fill.light_energy = 0.38
  add_child(fill)
 
  var floor_body := StaticBody3D.new()
@@ -78,48 +79,142 @@ func _world() -> void:
  add_child(floor_body)
  var floor_mesh := MeshInstance3D.new()
  var ground := BoxMesh.new()
- ground.size = Vector3(180,1,180)
+ ground.size = Vector3(220,1,220)
  floor_mesh.mesh = ground
  floor_mesh.position.y = -0.5
  var ground_mat := StandardMaterial3D.new()
- ground_mat.albedo_color = Color(0.095,0.13,0.18)
- ground_mat.metallic = 0.32
- ground_mat.roughness = 0.72
+ ground_mat.albedo_color = Color(0.24,0.25,0.24)
+ ground_mat.metallic = 0.08
+ ground_mat.roughness = 0.92
  floor_mesh.material_override = ground_mat
  floor_body.add_child(floor_mesh)
  var floor_shape := CollisionShape3D.new()
  var floor_box := BoxShape3D.new()
- floor_box.size = Vector3(180,1,180)
+ floor_box.size = Vector3(220,1,220)
  floor_shape.shape = floor_box
  floor_shape.position.y = -0.5
  floor_body.add_child(floor_shape)
 
 func _city() -> void:
- for x in range(-6,7):
-  for z in range(-6,7):
-   if abs(x) < 2 and abs(z) < 2:
-    continue
-   var h := rng.randf_range(10.0,27.0)
-   var w := rng.randf_range(3.5,6.8)
-   var p := Vector3(x*13.0,h*0.5,z*13.0)
-   var base := Color(0.075+rng.randf()*0.045,0.11+rng.randf()*0.05,0.17+rng.randf()*0.07)
-   _box(self,p,Vector3(w,h,w),base,true)
-   for floor in range(1,int(h/2.5)):
-    for side in [-1,1]:
-     if rng.randf() < 0.12:
-      continue
-     var wc := Color(0.08,0.58,0.82) if rng.randf() < 0.58 else Color(0.62,0.73,0.88)
-     _box(self,p+Vector3(side*(w*0.5+0.03),-h*0.5+floor*2.35,0),Vector3(0.06,0.28,w*0.52),wc)
-   if rng.randf() < 0.32:
-    _box(self,p+Vector3(0,h*0.5+1.1,0),Vector3(0.24,2.2,0.24),CYAN)
+ # Wide asphalt avenues, sidewalks and painted lane markings.
+ var asphalt := Color(0.105,0.115,0.12)
+ var concrete := Color(0.38,0.39,0.37)
+ for lane in range(-4,5):
+  var p := float(lane)*24.0
+  _box(self,Vector3(p,0.012,0),Vector3(10.5,0.06,210),asphalt)
+  _box(self,Vector3(0,0.014,p),Vector3(210,0.06,10.5),asphalt)
+  _box(self,Vector3(p+6.1,0.10,0),Vector3(1.7,0.2,210),concrete)
+  _box(self,Vector3(p-6.1,0.10,0),Vector3(1.7,0.2,210),concrete)
+  _box(self,Vector3(0,0.10,p+6.1),Vector3(210,0.2,1.7),concrete)
+  _box(self,Vector3(0,0.10,p-6.1),Vector3(210,0.2,1.7),concrete)
+  for mark in range(-9,10):
+   _box(self,Vector3(p,0.055,mark*10.0),Vector3(0.12,0.025,4.0),Color(0.72,0.72,0.65))
+   _box(self,Vector3(mark*10.0,0.055,p),Vector3(4.0,0.025,0.12),Color(0.72,0.72,0.65))
 
- for i in range(-5,6):
-  _box(self,Vector3(i*8.0,0.035,0),Vector3(0.07,0.045,150),Color(0.08,0.42,0.62))
-  _box(self,Vector3(0,0.04,i*8.0),Vector3(150,0.045,0.07),Color(0.08,0.42,0.62))
- _box(self,Vector3(0,0.12,0),Vector3(17,0.18,17),Color(0.055,0.2,0.3),true)
+ # Dense blocks with layered facades, glass, ledges and rooftop equipment.
+ for x in range(-4,5):
+  for z in range(-4,5):
+   if abs(x) <= 1 and abs(z) <= 1:
+    continue
+   var h := rng.randf_range(15.0,39.0)
+   var w := rng.randf_range(11.0,15.0)
+   var d := rng.randf_range(11.0,15.0)
+   var center := Vector3(x*24.0,h*0.5+0.12,z*24.0)
+   var shade := rng.randf_range(0.0,0.045)
+   var facade := Color(0.28+shade,0.31+shade,0.33+shade)
+   var building := Node3D.new()
+   building.position = center
+   add_child(building)
+   _box(building,Vector3.ZERO,Vector3(w,h,d),facade,true)
+   _box(building,Vector3(0,h*0.5+0.18,0),Vector3(w+0.35,0.36,d+0.35),Color(0.18,0.21,0.23),true)
+   _box(building,Vector3(0,-h*0.5+1.9,-d*0.5-0.09),Vector3(w*0.86,3.2,0.12),Color(0.055,0.09,0.12))
+   _facade_windows(building,w,h,d)
+   if rng.randf() < 0.72:
+    _box(building,Vector3(rng.randf_range(-w*0.3,w*0.3),h*0.5+1.0,rng.randf_range(-d*0.25,d*0.25)),Vector3(rng.randf_range(1.5,3.0),1.8,rng.randf_range(1.5,3.0)),Color(0.19,0.22,0.24),true)
+   if rng.randf() < 0.4:
+    var sign_color := Color(0.04,0.55,0.75) if rng.randf()<0.5 else Color(0.8,0.34,0.12)
+    _box(building,Vector3(0,-h*0.5+4.0,-d*0.5-0.18),Vector3(w*0.55,0.7,0.18),sign_color)
+
+ # Street furniture, trees and parked cars around the playable plaza.
+ for i in range(-3,4):
+  if i == 0:
+   continue
+  _street_lamp(Vector3(8.0,0, float(i)*24.0+8.0))
+  _street_lamp(Vector3(-8.0,0, float(i)*24.0-8.0))
+  _tree(Vector3(8.0,0,float(i)*24.0-4.0))
+  _tree(Vector3(-8.0,0,float(i)*24.0+4.0))
+ _car(Vector3(3.2,0,18.0),Color(0.12,0.25,0.42))
+ _car(Vector3(-3.2,0,-18.0),Color(0.42,0.18,0.12))
+ _car(Vector3(18.0,0,3.0),Color(0.55,0.55,0.5),true)
+ _box(self,Vector3(0,0.13,0),Vector3(17,0.2,17),Color(0.23,0.27,0.29),true)
  for i in range(8):
   var a := TAU*float(i)/8.0
-  _box(self,Vector3(cos(a)*7,0.25,sin(a)*7),Vector3(1.6,0.1,0.18),CYAN)
+  _box(self,Vector3(cos(a)*7,0.26,sin(a)*7),Vector3(1.6,0.1,0.18),CYAN)
+
+func _facade_windows(parent: Node3D,w: float,h: float,d: float) -> void:
+ var floors := int(h/3.2)
+ var columns := maxi(2,int(w/2.5))
+ for floor in range(1,floors):
+  for col in range(columns):
+   var x := -w*0.5+1.2+float(col)*(w-2.4)/float(maxi(1,columns-1))
+   var y := -h*0.5+float(floor)*3.1
+   var lit := rng.randf() < 0.58
+   var glass := Color(0.16,0.32,0.4) if lit else Color(0.045,0.075,0.095)
+   var pane := _box(parent,Vector3(x,y,-d*0.5-0.035),Vector3(1.05,1.55,0.07),glass)
+   var mat := pane.material_override as StandardMaterial3D
+   if lit:
+    mat.emission_enabled = true
+    mat.emission = Color(0.38,0.48,0.52)
+    mat.emission_energy_multiplier = 0.35
+   _box(parent,Vector3(x,y-0.86,-d*0.5-0.09),Vector3(1.18,0.12,0.16),Color(0.19,0.22,0.24))
+   if col%2 == 0:
+    _box(parent,Vector3(x,y,d*0.5+0.035),Vector3(1.05,1.55,0.07),glass)
+   if floor%2 == 0 and col%2 == 0:
+    _box(parent,Vector3(w*0.5+0.035,y, x*0.25),Vector3(0.07,1.5,1.05),glass)
+
+func _street_lamp(pos: Vector3) -> void:
+ var lamp := Node3D.new()
+ lamp.position = pos
+ add_child(lamp)
+ _cylinder(lamp,Vector3(0,2.4,0),0.09,4.8,Color(0.12,0.14,0.16))
+ _box(lamp,Vector3(0.65,4.65,0),Vector3(1.35,0.12,0.22),Color(0.13,0.16,0.18),true)
+ var glow := OmniLight3D.new()
+ glow.position = Vector3(1.15,4.55,0)
+ glow.light_color = Color(1.0,0.76,0.48)
+ glow.light_energy = 1.2
+ glow.omni_range = 8.0
+ lamp.add_child(glow)
+
+func _tree(pos: Vector3) -> void:
+ var tree := Node3D.new()
+ tree.position = pos
+ add_child(tree)
+ _cylinder(tree,Vector3(0,1.0,0),0.18,2.0,Color(0.22,0.15,0.1))
+ var crown := MeshInstance3D.new()
+ var sphere := SphereMesh.new()
+ sphere.radius = 1.25
+ sphere.height = 2.8
+ crown.mesh = sphere
+ crown.position.y = 2.65
+ var material := StandardMaterial3D.new()
+ material.albedo_color = Color(0.12,0.27,0.19)
+ material.roughness = 0.95
+ crown.material_override = material
+ tree.add_child(crown)
+
+func _car(pos: Vector3,paint: Color, taxi := false) -> void:
+ var car := Node3D.new()
+ car.position = pos
+ add_child(car)
+ _box(car,Vector3(0,0.72,0),Vector3(2.1,0.85,4.2),paint,true)
+ _box(car,Vector3(0,1.34,-0.15),Vector3(1.65,0.58,2.0),Color(0.07,0.13,0.18),true)
+ for side in [-1,1]:
+  for z in [-1.25,1.25]:
+   _cylinder(car,Vector3(side*1.02,0.42,z),0.38,0.22,Color(0.025,0.03,0.035))
+  _box(car,Vector3(side*0.72,0.78,-2.13),Vector3(0.35,0.2,0.08),Color(1.0,0.78,0.5))
+  _box(car,Vector3(side*0.72,0.78,2.13),Vector3(0.35,0.2,0.08),RED)
+ if taxi:
+  _box(car,Vector3(0,1.72,0),Vector3(0.65,0.12,0.35),Color(0.92,0.72,0.12))
 
 func _make_ship() -> void:
  ship = Node3D.new()
