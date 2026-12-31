@@ -112,14 +112,14 @@ func _city() -> void:
    _box(self,Vector3(mark*10.0,0.055,p),Vector3(4.0,0.025,0.12),Color(0.72,0.72,0.65))
 
  # Dense blocks with layered facades, glass, ledges and rooftop equipment.
- for x in range(-4,5):
-  for z in range(-4,5):
+ for x in range(-3,4):
+  for z in range(-3,4):
    if abs(x) <= 1 and abs(z) <= 1:
     continue
    var h := rng.randf_range(15.0,39.0)
-   var w := rng.randf_range(11.0,15.0)
-   var d := rng.randf_range(11.0,15.0)
-   var center := Vector3(x*24.0,h*0.5+0.12,z*24.0)
+   var w := rng.randf_range(8.5,10.2)
+   var d := rng.randf_range(8.5,10.2)
+   var center := Vector3(x*24.0+12.0,h*0.5+0.12,z*24.0+12.0)
    var shade := rng.randf_range(0.0,0.045)
    var facade := Color(0.28+shade,0.31+shade,0.33+shade)
    var building := Node3D.new()
