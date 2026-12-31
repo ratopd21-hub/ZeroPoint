@@ -52,7 +52,7 @@ jobs:
           else
             cp -a "$RUNNER_TEMP/godot_templates/." "$TEMPLATE_ROOT/"
           fi
-          find "$TEMPLATE_ROOT" -maxdepth 1 -type f -printf '%f %s bytes\\n'
+          find "$TEMPLATE_ROOT" -maxdepth 1 -type f -printf '%f %s bytes\n'
           test -s "$TEMPLATE_ROOT/android_debug.apk"
           test -s "$TEMPLATE_ROOT/android_release.apk"
           test -s "$TEMPLATE_ROOT/version.txt"
@@ -62,10 +62,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.android" "$HOME/.config/godot"
-          keytool -genkeypair -noprompt \\
-            -keystore "$HOME/.android/debug.keystore" \\
-            -storepass android -alias androiddebugkey \\
-            -keypass android -keyalg RSA -keysize 2048 -validity 10000 \\
+          keytool -genkeypair -noprompt \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -alias androiddebugkey \
+            -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
