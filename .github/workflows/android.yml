@@ -1,0 +1,17 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export Android APK
+        uses: firebelley/godot-export@v6
+        with:
+          godot_version: "4.3.0"
+          export_preset: Android
+          archive: true
+          archive_output: ZERO-POINT-android.zip
