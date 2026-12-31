@@ -216,7 +216,7 @@ func _cinematic():
  elif t<31:
   camera.position=Vector3(10,9,20-(t-23)*1.0)
   camera.look_at(Vector3(0,2,8))
-  caption.text="RESCUE UNIT  /  DROP ZONE 04\n\nCOMMAND: "We're approaching the zone. Prepare for landing.""
+  caption.text="RESCUE UNIT  /  DROP ZONE 04\n\nCOMMAND: \"We are approaching the zone. Prepare for landing.\""
  elif t<37:
   camera.position=Vector3(5,6,16-(t-31)*0.6)
   camera.look_at(Vector3(0,1,8))
